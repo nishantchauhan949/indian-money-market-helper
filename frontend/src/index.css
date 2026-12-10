@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --color-finance-cyan: #22d3ee;
+  --color-finance-violet: #a78bfa;
+  --color-finance-amber: #f59e0b;
+  --color-finance-emerald: #34d399;
+  --color-finance-pink: #f472b6;
+  --color-finance-green: #22c55e;
+  --color-finance-red: #ef4444;
+  --color-finance-bg: #0f0f13;
+}
+
+body {
+  background-color: var(--color-finance-bg);
+  color: white;
+  font-family: "Inter", sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+}
+
+/* Hide number input spin buttons */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}

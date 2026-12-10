@@ -1,0 +1,30 @@
+[project]
+name = "mmh-backend"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.116",
+    "uvicorn[standard]>=0.34",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.21",
+    "alembic>=1.16",
+    "apscheduler>=3.11",
+    "pydantic-settings>=2.9",
+    "indian-market-lib",
+    "pandas",
+    "cachetools>=5.3.0",
+    "httpx>=0.27.0",
+]
+
+[tool.uv.sources]
+indian-market-lib = { path = "../packages/indian-market-lib", editable = true }
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "ruff>=0.15.22",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "strict"

@@ -1,0 +1,69 @@
+name: money-market-helper-dev
+
+services:
+  mmh-backend-dev:
+    image: ${DOCKER_IMAGE_BACKEND:-registry.example.com/yourusername/money-market-helper-backend}:${IMAGE_TAG:-dev}
+    build:
+      context: ../..
+      dockerfile: docker/backend.Dockerfile
+    container_name: mmh-backend-dev
+    ports:
+      - "${BACKEND_PORT_DEV:-13002}:8000"
+    volumes:
+      - backend-data-dev:/app/backend/data
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:///./data/data.db}
+      - CORS_ORIGINS=${CORS_ORIGINS_DEV:-["*"]}
+      - DATA_REFRESH_HOUR=${DATA_REFRESH_HOUR:-16}
+      - DATA_REFRESH_MINUTE=${DATA_REFRESH_MINUTE:-30}
+      - REQUEST_DELAY_SECONDS=${REQUEST_DELAY_SECONDS:-0.4}
+      - WORKERS=${WORKERS:-1}
+      - DEBUG=${DEBUG:-true}
+      - AMFI_NAV_URL=${AMFI_NAV_URL:-https://portal.amfiindia.com/spages/NAVAll.txt}
+      - MFAPI_BASE_URL=${MFAPI_BASE_URL:-https://api.mfapi.in/mf}
+      - ANALYSIS_CACHE_TTL_SECONDS=${ANALYSIS_CACHE_TTL_SECONDS:-21600}
+      - AMFI_CACHE_TTL_SECONDS=${AMFI_CACHE_TTL_SECONDS:-43200}
+      - APP_VERSION=${APP_VERSION:-dev}
+    networks:
+      - docker_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "uv", "run", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+
+  mmh-frontend-dev:
+    image: ${DOCKER_IMAGE_FRONTEND:-registry.example.com/yourusername/money-market-helper-frontend}:${IMAGE_TAG:-dev}
+    build:
+      context: ../..
+      dockerfile: docker/frontend.dev.Dockerfile
+    container_name: mmh-frontend-dev
+    ports:
+      - "${FRONTEND_PORT_DEV:-13102}:80"
+    volumes:
+      - ../../frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_BACKEND_URL=${BACKEND_URL_DEV:-http://localhost:13002}
+    networks:
+      - docker_network
+    restart: unless-stopped
+    depends_on:
+      mmh-backend-dev:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  backend-data-dev:
+    driver: local
+
+networks:
+  docker_network:
+    external: true
